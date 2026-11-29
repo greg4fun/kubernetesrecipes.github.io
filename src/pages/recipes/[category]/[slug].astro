@@ -27,6 +27,7 @@ const categoryNames: Record<string, string> = {
   troubleshooting: "Troubleshooting",
   configuration: "Configuration",
   helm: "Helm",
+  ai: "AI & GPU",
 };
 
 export async function getStaticPaths() {
@@ -177,6 +178,7 @@ const breadcrumbLd = {
   description={recipe.data.description}
   type="article"
   publishDate={recipe.data.publishDate}
+  modifiedDate={recipe.data.updatedDate}
   author={recipe.data.author}
   readingTime={readingTime}
   tags={recipe.data.tags || ["Kubernetes", categoryName]}

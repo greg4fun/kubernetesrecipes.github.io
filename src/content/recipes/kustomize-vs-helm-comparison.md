@@ -1,7 +1,8 @@
 ---
-title: "When to Use Kustomize vs Helm"
-description: "Choose between Kustomize and Helm for Kubernetes. Learn when to use each tool, key trade-offs, and how to combine both for optimal configuration management."
+title: "Kustomize vs Helm: Differences and When to Use Each"
+description: "Kustomize vs Helm compared: templates vs overlays, packaging, rollback, CRDs and secrets, with a feature table, when to use each, and how to combine both."
 publishDate: "2026-04-25"
+updatedDate: "2026-11-29"
 author: "Luca Berton"
 category: "configuration"
 difficulty: "beginner"
@@ -27,7 +28,7 @@ Teams fight over whether to use Helm or Kustomize. The answer isn't either/or â€
 
 ## The Solution
 
-### Feature Comparison
+### Kustomize vs Helm: Feature Comparison
 
 | Feature | Helm | Kustomize |
 |---------|------|-----------|
@@ -40,7 +41,7 @@ Teams fight over whether to use Helm or Kustomize. The answer isn't either/or â€
 | Built into kubectl | No (`helm` CLI) | Yes (`kubectl -k`) |
 | Third-party software | Excellent (Helm charts) | Poor (no standard) |
 | Environment overlays | Values files | Overlay directories |
-| CRD management | First-class | Manual |
+| CRDs | Installs CRDs from the chart `crds/` directory once; never upgrades or deletes them | Ordinary resources: applied and updated like any other manifest |
 | Release tracking | Yes (Helm releases) | No |
 
 ### When to Use Helm

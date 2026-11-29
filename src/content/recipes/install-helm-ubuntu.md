@@ -9,6 +9,7 @@ author: "Luca Berton"
 relatedRecipes:
   - "install-kubernetes-ubuntu"
   - "install-argocd-ubuntu"
+  - "what-s-new-in-helm-v4-3-2-patch-release-upgrade-guide"
   - "helm-chart-development-guide"
 ---
 

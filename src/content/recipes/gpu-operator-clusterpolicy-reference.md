@@ -12,6 +12,7 @@ prerequisites:
 relatedRecipes:
   - "gpu-operator-mofed-driver"
   - "gpu-operator-gds-module"
+  - "nvidia-gpu-operator-v26-7-2-what-s-new-and-upgrade-guide"
   - "clusterpolicy-mofed-upgrade"
   - "configure-clusterpolicy-kernel-module-type"
   - "switch-proprietary-to-open-kernel-modules"

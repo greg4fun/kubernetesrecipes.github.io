@@ -16,6 +16,7 @@ tags:
 relatedRecipes:
   - "helm-templating-sprig"
   - "helm-hooks-lifecycle"
+  - "what-s-new-in-helm-v4-3-1-patch-release-upgrade-guide"
   - "kustomize-vs-helm-comparison"
 ---
 

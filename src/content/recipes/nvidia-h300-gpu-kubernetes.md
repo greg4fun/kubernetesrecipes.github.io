@@ -1,7 +1,8 @@
 ---
-title: "NVIDIA H300 vs H100 vs H200 GPU Setup on Kubernetes"
-description: "Compare NVIDIA H300 (upcoming), H100, and H200 GPUs for Kubernetes. Specs, memory bandwidth, deployment with GPU Operator, and inference optimization."
+title: "NVIDIA H300 GPU: Not Announced. H100 vs H200 on Kubernetes"
+description: "NVIDIA has not announced an H300 GPU: Hopper ends at the H200, followed by Blackwell and Rubin. H100 vs H200 specs and GPU Operator setup on Kubernetes."
 publishDate: "2026-05-02"
+updatedDate: "2026-11-29"
 author: "Luca Berton"
 category: "ai"
 difficulty: "intermediate"
@@ -17,10 +18,28 @@ tags:
 relatedRecipes:
   - "nvidia-gpu-operator-troubleshooting"
   - "gpu-feature-discovery-kubernetes"
+  - "h200-nvl4-topology-bandwidth-tiers-kubernetes"
   - "dgx-h100-nvidia-smi-topo-kubernetes"
 ---
 
 > 💡 **Quick Answer:** NVIDIA has not announced an H300: after the Hopper H200, its data center line moved to Blackwell (B200, GB200, GB300) and then Rubin. For Hopper, H100 (80GB HBM3, 3.35 TB/s) and H200 (141GB HBM3e, 4.8 TB/s) are the production GPUs for Kubernetes AI workloads. Deploy them with GPU Operator + Node Feature Discovery, request via `nvidia.com/gpu: 1`, and use MIG or time-slicing for multi-tenant sharing.
+
+## Is There an NVIDIA H300?
+
+No. The "H" in H100 and H200 stands for the Hopper architecture, and NVIDIA released two Hopper data center GPUs. The generations after Hopper have new letters, not a higher H number:
+
+| Generation | Data center GPUs |
+|------------|------------------|
+| Hopper | H100, H200 |
+| Blackwell | B200 (GB200 systems pair it with Grace CPUs) |
+| Blackwell Ultra | B300 (GB300 systems) |
+| Rubin | The generation NVIDIA announced after Blackwell |
+
+If a quote, a cloud catalogue or a job description says "H300", ask which part it means. It is usually the H200 (141GB) or a Blackwell GPU. On a cluster, the GPU Feature Discovery label shows the real product name:
+
+```bash
+kubectl get nodes -L nvidia.com/gpu.product
+```
 
 ## The Problem
 

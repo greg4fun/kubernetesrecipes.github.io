@@ -13,6 +13,7 @@ prerequisites:
 relatedRecipes:
   - "argocd-sync-waves-ordering"
   - "argocd-presync-postsync-hooks"
+  - "what-s-new-in-argo-cd-v3-6-0-upgrade-guide-for-operators"
   - "argocd-app-of-apps-pattern"
 tags: ["argocd", "gitops", "database", "migrations", "sync-waves", "zero-downtime"]
 publishDate: "2026-02-26"

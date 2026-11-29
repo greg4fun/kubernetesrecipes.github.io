@@ -1,6 +1,6 @@
 ---
 title: "Disable PCIe ACS for GPU-Direct P2P"
-description: "Disable PCIe ACS so GPUs and RDMA NICs can use GPUDirect P2P DMA: BIOS setting, setpci and pcie_acs_override, IOMMU passthrough, and nvidia-smi topo checks."
+description: "Disable PCIe ACS so GPUs and RDMA NICs can use GPUDirect P2P DMA: BIOS toggle, setpci, pci=disable_acs_redir, IOMMU passthrough, and nvidia-smi topo checks."
 tags:
   - "acs"
   - "pcie"

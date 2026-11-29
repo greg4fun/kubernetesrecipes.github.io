@@ -11,6 +11,7 @@ tags: ["gateway-api", "httproute", "tls", "cilium", "k3s", "ingress"]
 relatedRecipes:
   - "kubernetes-service-types-clusterip-nodeport-loadbalancer"
   - "kubernetes-ingress-path-routing"
+  - "k3s-v1-37-1-k3s1-what-s-new-and-how-to-upgrade"
   - "cilium-ebpf-gateway-api-hubble-k3s"
   - "certmanager-ovh-dns01-wildcard-tls"
   - "kairos-k3s-hetzner-immutable-bootstrap"

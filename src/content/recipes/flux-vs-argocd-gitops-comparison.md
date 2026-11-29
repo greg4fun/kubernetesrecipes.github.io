@@ -15,6 +15,7 @@ timeToComplete: "20 minutes"
 relatedRecipes:
   - "flux-gitops"
   - "argocd-app-of-apps-pattern"
+  - "what-s-new-in-flux-v2-10-0-gitops-toolkit-upgrade-guide"
   - "platform-engineering-internal-developer-platform-kubernetes"
   - "argocd-app-of-apps-sync-waves"
   - "argocd-gitops"

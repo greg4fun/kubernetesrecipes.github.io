@@ -19,9 +19,10 @@ publishedBlogEntries.sort(function (a, b) {
 <Layout 
   title="Blog" 
   description="Read the latest articles on Kubernetes best practices, container orchestration tips, DevOps tutorials, and cloud-native architecture insights."
+  noindex={true}
 >
-  <!-- Temporarily noindex while blog is disabled -->
-  <meta slot="head" name="robots" content="noindex, nofollow" />
+  <!-- noindex while the blog is disabled (the Layout has no "head" slot, so a
+       slotted robots meta was dropped; the noindex prop is what reaches <head>) -->
   <Container>
     <Sectionhead>
       <Fragment slot="title">Our Blog</Fragment>

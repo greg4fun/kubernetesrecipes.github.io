@@ -1,6 +1,6 @@
 ---
-title: "Kustomize v5.8.3: Dependency Cleanup, No Functional Changes"
-description: "Kustomize v5.8.3 is a maintenance release that trims dependencies for kubectl integration. No functional or CLI changes."
+title: "Kustomize v5.8.3 Release Notes: What Changed, How to Upgrade"
+description: "Kustomize v5.8.3 release notes: a maintenance release that bumps Go and kube-openapi and aligns kyaml, cmd/config and api at v0.21.3. No functional changes."
 publishDate: "2026-10-15"
 author: "Luca Berton"
 category: "configuration"

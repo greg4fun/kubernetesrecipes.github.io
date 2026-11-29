@@ -240,9 +240,13 @@ const breadcrumbStructuredData = (pathSegments.length > 0 && !isRecipeDetailPage
     <meta name="theme-color" content="#3b82f6" />
     <meta name="generator" content={Astro.generator} />
     
-    <!-- Canonical + robots handled by <SEO> component below -->
-    <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
-    <meta name="bingbot" content="index, follow" />
+    <!-- Canonical + robots handled by <SEO> component below. Pages that pass
+         noindex (the disabled blog) get "noindex" from <SEO> and must not also
+         tell Googlebot and Bingbot "index, follow". -->
+    {!noindex && (
+      <meta name="googlebot" content="index, follow, max-snippet:-1, max-image-preview:large, max-video-preview:-1" />
+      <meta name="bingbot" content="index, follow" />
+    )}
     
     <!-- Author & Publisher -->
     <meta name="author" content={author} />
@@ -277,6 +281,7 @@ const breadcrumbStructuredData = (pathSegments.length > 0 && !isRecipeDetailPage
       title={makeTitle}
       description={description}
       canonical={canonicalURL}
+      noindex={noindex}
       openGraph={{
         basic: {
           url: canonicalURL,

@@ -1,19 +1,21 @@
 ---
-title: "Install ArgoCD on Ubuntu: Step-by-Step Guide"
-description: "Deploy ArgoCD on Kubernetes running on Ubuntu. GitOps continuous delivery with automated sync, self-healing, and multi-cluster support."
+title: "How to Install ArgoCD on Ubuntu: Server and CLI"
+description: "How to install ArgoCD on a Kubernetes cluster on Ubuntu: apply the install manifest, install the argocd CLI, log in as admin and create a first Application."
 category: "deployments"
 difficulty: "beginner"
 publishDate: "2026-04-02"
+updatedDate: "2026-11-29"
 tags: ["argocd", "gitops", "installation", "ubuntu", "continuous-delivery"]
 author: "Luca Berton"
 relatedRecipes:
   - "kubernetes-readiness-probe-guide"
   - "install-kubernetes-ubuntu"
+  - "what-s-new-in-argo-cd-v3-6-0-upgrade-guide-for-operators"
   - "install-helm-ubuntu"
   - "argocd-sync-waves-ordering"
 ---
 
-> 💡 **Quick Answer:** Deploy ArgoCD on Kubernetes running on Ubuntu. GitOps continuous delivery with automated sync, self-healing, and multi-cluster support.
+> 💡 **Quick Answer:** Argo CD runs inside the cluster, so the server install is the same on every Ubuntu release: `kubectl create namespace argocd`, then `kubectl apply -n argocd --server-side --force-conflicts -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml`. On the Ubuntu host you only install the `argocd` CLI: download `argocd-linux-amd64` from the GitHub release and `sudo install -m 555` it into `/usr/local/bin`. Read the first admin password with `argocd admin initial-password -n argocd`.
 
 ## The Problem
 
@@ -30,19 +32,40 @@ You have a Kubernetes cluster on Ubuntu and need GitOps-based continuous deliver
 ### Install ArgoCD on Ubuntu
 
 ```bash
-# Install ArgoCD
+# Install ArgoCD (server-side apply: some Argo CD CRDs are too large for client-side apply)
 kubectl create namespace argocd
-kubectl apply -n argocd -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
+kubectl apply -n argocd --server-side --force-conflicts \
+  -f https://raw.githubusercontent.com/argoproj/argo-cd/stable/manifests/install.yaml
 
 # Wait for pods
 kubectl wait --for=condition=ready pod -l app.kubernetes.io/name=argocd-server -n argocd --timeout=300s
+```
 
-# Install ArgoCD CLI
-curl -sSL -o argocd https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
-chmod +x argocd
-sudo mv argocd /usr/local/bin/
+### Install the argocd CLI on Ubuntu
 
+The CLI is one static binary. There is no apt package from the Argo CD project; download the binary from the GitHub release (use `argocd-linux-arm64` on ARM machines):
+
+```bash
+# Latest release
+curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/latest/download/argocd-linux-amd64
+sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+rm argocd-linux-amd64
+
+# Or the version that the "stable" manifest installs, so CLI and server match
+VERSION=$(curl -L -s https://raw.githubusercontent.com/argoproj/argo-cd/stable/VERSION)
+curl -sSL -o argocd-linux-amd64 https://github.com/argoproj/argo-cd/releases/download/v$VERSION/argocd-linux-amd64
+sudo install -m 555 argocd-linux-amd64 /usr/local/bin/argocd
+rm argocd-linux-amd64
+
+argocd version --client
+```
+
+### Log In and Create the First Application
+
+```bash
 # Get initial admin password
+argocd admin initial-password -n argocd
+# Same value, without the CLI:
 kubectl -n argocd get secret argocd-initial-admin-secret -o jsonpath="{.data.password}" | base64 -d
 echo
 

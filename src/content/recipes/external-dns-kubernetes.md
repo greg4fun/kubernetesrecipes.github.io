@@ -9,6 +9,7 @@ author: "Luca Berton"
 relatedRecipes:
   - "kubernetes-argo-workflows-guide"
   - "kubernetes-tekton-pipelines-guide"
+  - "what-s-new-in-externaldns-v0-24-0-breaking-changes-and-upgrade-guide"
   - "falco-runtime-security"
 ---
 

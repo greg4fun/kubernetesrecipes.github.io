@@ -1,11 +1,15 @@
 ---
-title: "What's New in External Secrets Operator helm-chart-2.15.0"
-description: "Release notes for ESO helm-chart-2.15.0 are thin; upgrade steps, verification, and best practices for operators."
+title: "External Secrets Operator Helm Chart 2.15.0: What's New"
+description: "External Secrets Operator Helm chart 2.15.0 ships ESO v2.15.0: fixes and features since 2.14.0, helm upgrade with --version 2.15.0, CRDs and sync checks."
 publishDate: "2026-11-11"
 author: "Luca Berton"
 category: "security"
 difficulty: "intermediate"
 timeToComplete: "15 minutes"
+updatedDate: "2026-11-29"
+relatedRecipes:
+  - "external-secrets-operator"
+  - "external-secrets-operator-helm-chart-2-14-0-what-s-new-and-upgrade-guide"
 kubernetesVersion: "1.27+"
 tags:
   - "external-secrets"
@@ -15,7 +19,7 @@ tags:
   - "upgrade"
   - "gitops"
 ---
-> 💡 **Quick Answer:** The `helm-chart-2.15.0` release of External Secrets Operator (ESO) ships no detailed changelog in its GitHub release notes beyond the generic project description, so treat this as a routine chart/version bump — upgrade with Helm, re-check CRDs, and verify `ExternalSecret` sync status before and after.
+> 💡 **Quick Answer:** Helm chart `2.15.0` of External Secrets Operator (ESO) installs ESO `v2.15.0`. The `helm-chart-2.15.0` GitHub release has no changelog; the changes are listed in the `v2.15.0` release (bug fixes for PushSecret, Azure Key Vault and the webhook provider, plus an option to disable ClusterSecretStores for PushSecrets). Upgrade with `helm upgrade external-secrets external-secrets/external-secrets -n external-secrets --version 2.15.0`, then check that every `ExternalSecret` still syncs.
 
 ## The Problem
 
@@ -25,12 +29,27 @@ A new chart version of External Secrets Operator (`helm-chart-2.15.0`, up from `
 
 Since no specific breaking changes, deprecations, or new flags are documented in this release's notes, apply the standard ESO upgrade procedure: back up current `ExternalSecret`/`SecretStore` resources, update CRDs, upgrade the Helm release, and confirm secrets continue to sync. Always cross-check the linked release page yourself before upgrading production, since notes can be populated after initial tagging.
 
+New to ESO? Start with the [External Secrets Operator install guide](/recipes/security/external-secrets-operator/), which covers the first Helm install and the provider setup.
+
 ## What's New
 
-- No itemized features, fixes, or deprecations were present in the fetched release notes for `helm-chart-2.15.0`.
-- This appears to be a routine version increment (2.14.0 → 2.15.0) rather than a notes-rich release.
-- **Action:** check the release page directly for any last-minute edits: https://github.com/external-secrets/external-secrets/releases/tag/helm-chart-2.15.0
-- If you need exact PR/issue-level detail, diff the two tags on GitHub: `https://github.com/external-secrets/external-secrets/compare/helm-chart-2.14.0...helm-chart-2.15.0`
+The `helm-chart-2.15.0` release page carries no changelog. The chart packages ESO `v2.15.0`, and that release lists the changes since `v2.14.0`. The ones an operator is most likely to notice:
+
+- **feat:** an option to disable `ClusterSecretStores` for PushSecrets (#7217)
+- **feat:** resources are requeued when controller classes are updated (#7211)
+- **feat:** templating bounds are logged and the size of some templating functions is restricted (#7212)
+- **fix:** soft-deleted Azure Key Vault secrets are recovered (#6692)
+- **fix:** remote keys that are still in use are no longer deleted (#7165)
+- **fix(security):** the webhook provider limits the response size (#7172)
+- **fix(providers):** the HTTP proxy is preserved when a custom TLS transport is applied (#6725)
+- **fix:** the Kubernetes provider returns `NoSecretError` when the source secret is missing (#7223)
+- **fix:** the namespace check when `ClusterSecretStore` is disabled (#7206)
+
+The release notes list no breaking change. Read the full list before you upgrade:
+
+- https://github.com/external-secrets/external-secrets/releases/tag/v2.15.0
+- https://github.com/external-secrets/external-secrets/releases/tag/helm-chart-2.15.0
+- Chart diff: `https://github.com/external-secrets/external-secrets/compare/helm-chart-2.14.0...helm-chart-2.15.0`
 
 ## Upgrade Steps
 

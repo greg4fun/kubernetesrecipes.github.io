@@ -1,6 +1,6 @@
 ---
-title: "kubectl Config: Manage Contexts and Clusters"
-description: "Manage kubectl contexts with kubectl config commands. Switch clusters, delete contexts, rename entries, and merge multiple kubeconfig files safely."
+title: "kubectl config: List, Switch, Rename, Delete Contexts"
+description: "kubectl config get-contexts, use-context, rename-context and delete-context: list, switch, rename and remove kubeconfig contexts, and merge kubeconfig files."
 publishDate: "2026-04-15"
 author: "Luca Berton"
 category: "configuration"

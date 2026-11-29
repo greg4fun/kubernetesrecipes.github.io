@@ -15,6 +15,7 @@ timeToComplete: "20 minutes"
 relatedRecipes:
   - "cilium-service-mesh-kubernetes"
   - "kubernetes-networkpolicy-default-deny"
+  - "cilium-v1-20-2-what-s-new-and-how-to-upgrade"
   - "kubernetes-service-mesh-comparison"
   - "jaeger-distributed-tracing"
   - "kubernetes-pod-resource-monitoring-grafana"

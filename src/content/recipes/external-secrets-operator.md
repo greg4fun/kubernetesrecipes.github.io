@@ -7,6 +7,7 @@ publishDate: "2026-01-22"
 author: "Luca Berton"
 tags: ["secrets", "external-secrets", "vault", "aws", "azure", "gcp", "security", "gitops"]
 relatedRecipes:
+  - "what-s-new-in-external-secrets-operator-helm-chart-2-15-0"
   - "external-secrets-operator-openshift"
   - "secrets-management-best-practices"
   - "hashicorp-vault-kubernetes"
@@ -37,6 +38,8 @@ helm install external-secrets external-secrets/external-secrets \
 kubectl get pods -n external-secrets
 kubectl get crd | grep external-secrets.io
 ```
+
+To pin a chart version, add `--version` (the chart version equals the ESO version, for example `--version 2.15.0`) and list what the repository offers with `helm search repo external-secrets/external-secrets --versions`. Release notes per chart: [Helm chart 2.15.0](/recipes/security/what-s-new-in-external-secrets-operator-helm-chart-2-15-0/).
 
 On OpenShift, install the Red Hat-supported operator from OperatorHub instead: see [ESO on OpenShift](/recipes/security/external-secrets-operator-openshift/).
 

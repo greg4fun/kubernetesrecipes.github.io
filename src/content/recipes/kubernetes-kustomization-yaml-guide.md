@@ -11,6 +11,8 @@ tags: ["kustomize", "kustomization", "configuration", "overlays", "gitops"]
 relatedRecipes:
   - "kubernetes-configmap-guide"
   - "kubernetes-resource-requests-limits"
+  - "kustomize-vs-helm-comparison"
+  - "kustomize-v5-8-3-what-s-new-dependency-cleanup-no-functional-changes"
   - "kubernetes-helm-vs-kustomize"
   - "argocd-gitops"
   - "kubernetes-configmap-from-file"
