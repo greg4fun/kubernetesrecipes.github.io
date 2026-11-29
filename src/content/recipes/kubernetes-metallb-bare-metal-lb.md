@@ -16,6 +16,7 @@ tags:
 relatedRecipes:
   - "kubernetes-service-types-clusterip-nodeport-loadbalancer"
   - "cert-manager-cloudflare-dns01-k8s"
+  - "what-s-new-in-metallb-helm-chart-0-16-1"
   - "kubernetes-ippool-management-guide"
 ---
 

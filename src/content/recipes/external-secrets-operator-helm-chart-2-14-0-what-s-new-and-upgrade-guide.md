@@ -1,11 +1,16 @@
 ---
 title: "External Secrets Operator Helm Chart 2.14.0 Upgrade"
-description: "Release notes for External Secrets Operator helm-chart-2.14.0 are thin; here's how to safely check changes and upgrade via Helm."
+description: "External Secrets Operator Helm chart 2.14.0 ships ESO v2.14.0: what changed since 2.13.0, helm upgrade commands with --version 2.14.0, CRDs and checks."
 publishDate: "2026-10-24"
 author: "Luca Berton"
 category: "security"
 difficulty: "intermediate"
 timeToComplete: "15 minutes"
+updatedDate: "2026-11-29"
+relatedRecipes:
+  - "what-s-new-in-external-secrets-operator-helm-chart-2-15-0"
+  - "external-secrets-operator"
+  - "what-s-new-in-external-secrets-operator-helm-chart-2-13-0"
 kubernetesVersion: "1.27+"
 tags:
   - "external-secrets"
@@ -15,11 +20,13 @@ tags:
   - "upgrade"
   - "operators"
 ---
-> 💡 **Quick Answer:** The `helm-chart-2.14.0` release notes for External Secrets Operator contain no actual changelog (just the generic project description), so operators should check the GitHub diff manually before upgrading; the upgrade itself follows the standard Helm chart bump procedure from `2.13.0`.
+> 💡 **Quick Answer:** Helm chart `2.14.0` of External Secrets Operator installs ESO `v2.14.0` (the chart version and the app version are the same number). The `helm-chart-2.14.0` GitHub release has no changelog; the changes are listed in the `v2.14.0` release. Upgrade with `helm upgrade external-secrets external-secrets/external-secrets -n external-secrets --version 2.14.0`.
 
 ## The Problem
 
 A new chart version (`helm-chart-2.14.0`) was published for External Secrets Operator (ESO), but the release notes field on GitHub is effectively empty — it just repeats "External secrets management for Kubernetes" instead of listing actual changes, fixes, or breaking changes.
+
+A newer chart has been published since: see [External Secrets Operator Helm chart 2.15.0](/recipes/security/what-s-new-in-external-secrets-operator-helm-chart-2-15-0/).
 
 ## The Solution
 
@@ -31,14 +38,23 @@ Since the shipped release notes don't give operators anything concrete to act on
 
 ## What's New
 
-No verifiable feature list is available from the release notes for `helm-chart-2.14.0`. Do not assume new features, deprecations, or breaking changes exist — check the actual diff and release page directly:
+The `helm-chart-2.14.0` release page carries no changelog. The chart packages ESO `v2.14.0`, and that release lists the changes since `v2.13.0`. The ones an operator is most likely to notice:
 
-👉 https://github.com/external-secrets/external-secrets/releases/tag/helm-chart-2.14.0
+- **feat:** the `GithubAccessToken` generator can read the GitHub App ID and installation ID from Secrets (#7038)
+- **fix(vault):** the mount prefix is stripped when the metadata path is built, as it already was for the data path (#6999)
+- **fix(clusterexternalsecret):** the namespace finalizer of a `ClusterExternalSecret` is now safe for long names (#7040)
+- **fix(security):** controller status and event errors are sanitized (#7149)
+- **fix:** 1Password SDK errors are kept generic (#7130)
+- Go toolchain and dependency bumps
 
-If you need the real changelog, compare the two tags directly:
+The release notes list no breaking change. Read the full list before you upgrade:
+
+- https://github.com/external-secrets/external-secrets/releases/tag/v2.14.0
+- https://github.com/external-secrets/external-secrets/releases/tag/helm-chart-2.14.0
+
+To see what changed in the chart templates and default values:
 
 ```bash
-# Compare chart source between the two tags
 git clone https://github.com/external-secrets/external-secrets.git
 cd external-secrets
 git diff helm-chart-2.13.0 helm-chart-2.14.0 -- deploy/charts/external-secrets
@@ -57,7 +73,7 @@ helm repo update
 helm list -n external-secrets
 
 # Inspect the default values diff before upgrading (optional but recommended)
-helm show values external-secrets/external-secrets --version 0.14.0 > new-values.yaml
+helm show values external-secrets/external-secrets --version 2.14.0 > new-values.yaml
 helm get values external-secrets -n external-secrets > current-values.yaml
 diff current-values.yaml new-values.yaml
 
@@ -67,11 +83,11 @@ kubectl apply -f https://raw.githubusercontent.com/external-secrets/external-sec
 # Upgrade the release
 helm upgrade external-secrets external-secrets/external-secrets \
   --namespace external-secrets \
-  --version 0.14.0 \
+  --version 2.14.0 \
   --reuse-values
 ```
 
-Note: the chart version tag (`helm-chart-2.14.0`) does not map 1:1 to the Helm chart's semver field shown by `helm search repo` — always confirm the actual chart version string with `helm search repo external-secrets/external-secrets --versions` before setting `--version`.
+Note: the Git tag `helm-chart-2.14.0` is chart version `2.14.0` in the Helm repository (app version `v2.14.0`). Do not pass `0.14.0`: that is an old chart from the 0.x line and would downgrade the operator. Confirm the versions the repository offers before setting `--version`:
 
 ```bash
 helm search repo external-secrets/external-secrets --versions | head -5

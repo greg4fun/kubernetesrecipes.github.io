@@ -11,6 +11,7 @@ author: "Luca Berton"
 relatedRecipes:
   - "rook-ceph-storage-kubernetes"
   - "kubernetes-csi-snapshots-restore"
+  - "what-s-new-in-longhorn-v1-13-0-v2-data-engine-live-upgrade-breaking-k8s-v1-34-requirement"
   - "velero-kubernetes-backup-disaster-recovery"
   - "cnpg-disaster-recovery"
   - "pvc-pending-troubleshooting"

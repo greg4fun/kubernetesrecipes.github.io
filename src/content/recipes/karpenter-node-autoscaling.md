@@ -9,6 +9,7 @@ author: "Luca Berton"
 relatedRecipes:
   - "kubernetes-vertical-pod-autoscaler-vpa"
   - "horizontal-pod-autoscaler"
+  - "karpenter-v1-15-1-what-s-new-and-how-to-upgrade"
   - "kubernetes-cluster-autoscaler-configuration"
   - "kubernetes-cost-optimization-strategies"
   - "kubernetes-keda-event-driven-autoscaling"

@@ -1,11 +1,15 @@
 ---
 title: "What's New in External Secrets Operator Helm Chart 2.13.0"
-description: "Release notes for ESO helm-chart-2.13.0 are thin; practical helm upgrade steps and verification for operators."
+description: "External Secrets Operator Helm chart 2.13.0 ships ESO v2.13.0: helm upgrade steps, CRD handling and sync checks. Newer charts: 2.14.0 and 2.15.0."
 publishDate: "2026-10-17"
 author: "Luca Berton"
 category: "security"
 difficulty: "intermediate"
 timeToComplete: "10 minutes"
+updatedDate: "2026-11-29"
+relatedRecipes:
+  - "what-s-new-in-external-secrets-operator-helm-chart-2-15-0"
+  - "external-secrets-operator"
 kubernetesVersion: "1.28+"
 tags:
   - "external-secrets"
@@ -20,6 +24,8 @@ tags:
 ## The Problem
 
 A new chart tag, `helm-chart-2.13.0`, was published for [external-secrets/external-secrets](https://github.com/external-secrets/external-secrets). Operators tracking new releases need to know whether to upgrade now and what, if anything, breaks.
+
+Chart `2.13.0` has been followed by [chart 2.14.0](/recipes/security/external-secrets-operator-helm-chart-2-14-0-what-s-new-and-upgrade-guide/) and [chart 2.15.0](/recipes/security/what-s-new-in-external-secrets-operator-helm-chart-2-15-0/). The changes of each chart are listed in the matching `v2.x.0` release on GitHub, not in the `helm-chart-2.x.0` release.
 
 ## The Solution
 
@@ -56,18 +62,18 @@ helm list -n external-secrets
 
 # Inspect what will change (values + CRDs) before applying
 helm diff upgrade external-secrets external-secrets/external-secrets \
-  -n external-secrets --version 0.13.0 \
+  -n external-secrets --version 2.13.0 \
   -f values.yaml
 
 # Apply the upgrade (chart version corresponding to helm-chart-2.13.0)
 helm upgrade external-secrets external-secrets/external-secrets \
   -n external-secrets \
-  --version 0.13.0 \
+  --version 2.13.0 \
   --create-namespace \
   -f values.yaml
 ```
 
-> Note: ESO's Helm chart versioning is independent from the `helm-chart-X.Y.Z` git tag naming — always confirm the matching chart `version:` field in `Chart.yaml` or via `helm search repo external-secrets/external-secrets --versions` before setting `--version`.
+> Note: the Git tag `helm-chart-2.13.0` is chart version `2.13.0` in the Helm repository (app version `v2.13.0`). Do not pass `0.13.0`: that is an old chart from the 0.x line and would downgrade the operator. Confirm what the repository offers with `helm search repo external-secrets/external-secrets --versions` before setting `--version`.
 
 If you manage CRDs separately (recommended for GitOps setups where `installCRDs` is disabled):
 

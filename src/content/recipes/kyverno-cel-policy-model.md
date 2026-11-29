@@ -14,6 +14,7 @@ difficulty: "advanced"
 relatedRecipes:
   - "kubernetes-kyverno-policy-guide"
   - "kyverno-rebac-multi-tenant-rbac"
+  - "what-s-new-in-kyverno-v1-20-0-cve-fix-helm-lifecycle-hooks-and-cli-breaking-changes"
   - "kyverno-drift-prevention-gitops"
   - "kyverno-llm-inference-guardrails"
   - "kyverno-webhook-admission-latency"

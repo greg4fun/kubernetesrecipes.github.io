@@ -15,6 +15,7 @@ timeToComplete: "20 minutes"
 relatedRecipes:
   - "horizontal-pod-autoscaler"
   - "kubernetes-keda-event-driven-autoscaling"
+  - "what-s-new-in-keda-v2-21-0-breaking-changes-and-upgrade-guide"
   - "llm-autoscaling-kubernetes"
   - "kubernetes-pod-priority-preemption"
   - "kubernetes-vertical-pod-autoscaler-vpa"

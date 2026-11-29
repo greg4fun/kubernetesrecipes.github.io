@@ -14,6 +14,7 @@ prerequisites:
 relatedRecipes:
   - "gpu-operator-mofed-driver"
   - "enable-gpudirect-storage-openshift"
+  - "nvidia-gpu-operator-v26-7-2-what-s-new-and-upgrade-guide"
   - "configure-gpudirect-rdma-gpu-operator"
   - "nvidia-peermem-gpudirect-rdma-k8s"
 tags: ["nvidia", "gpu-operator", "gds", "gpudirect-storage", "storage", "performance"]

@@ -1,6 +1,6 @@
 ---
 title: "NVIDIA GPU Operator v26.7.2: What's New and Upgrade Guide"
-description: "Upgrade notes and verification steps for NVIDIA GPU Operator v26.7.2 on Kubernetes using Helm."
+description: "NVIDIA GPU Operator v26.7.2 patch release: where the release notes are, helm upgrade commands, values diff, and checks for drivers, device plugin and GPUs."
 publishDate: "2026-11-03"
 author: "Luca Berton"
 category: "ai"

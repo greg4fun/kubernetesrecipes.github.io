@@ -1,6 +1,6 @@
 ---
 title: "OpenShift 4.20: New Features and Upgrade Guide"
-description: "OpenShift 4.20 (EUS) new features, Kubernetes 1.33 alignment, the upgrade path from 4.18, and what administrators need to know before upgrading."
+description: "OpenShift 4.20 (EUS, GA Oct 21, 2025, Kubernetes 1.33): new features, upgrade path from 4.18, and end of support dates (Apr 21, 2027; EUS to Oct 2027)."
 publishDate: "2026-04-16"
 author: "Luca Berton"
 category: "deployments"
@@ -12,8 +12,10 @@ tags:
   - "release-notes"
 difficulty: "intermediate"
 timeToComplete: "20 minutes"
+updatedDate: "2026-11-29"
 relatedRecipes:
   - "openshift-4-21-new-features-guide"
+  - "openshift-5-0-new-features-guide"
   - "openshift-support-lifecycle-version-matrix"
   - "kubernetes-openshift-major-minor-upgrade"
   - "kubernetes-openshift-patch-update"
@@ -22,11 +24,11 @@ relatedRecipes:
   - "openshift-scc-security-context-constraints"
 ---
 
-> 💡 **Quick Answer:** OpenShift 4.20 is an **EUS (Extended Update Support)** release based on Kubernetes 1.33. As an even-numbered release, it gets 18 months of support. Upgrade path: 4.18 (EUS) → 4.19 → 4.20, or EUS-to-EUS 4.18 → 4.20 (recommended for production). Key highlights: enhanced GPU/AI scheduling, Gateway API GA, improved MachineConfig management, and OVN-Kubernetes enhancements.
+> 💡 **Quick Answer:** OpenShift 4.20 is an **EUS (Extended Update Support)** release based on Kubernetes 1.33. It went GA on October 21, 2025. Standard support runs 18 months, to April 21, 2027; as an even-numbered release it can be extended with EUS to October 21, 2027 (Term 1) or October 21, 2028 (Term 2). Upgrade path: 4.18 (EUS) → 4.19 → 4.20, or EUS-to-EUS 4.18 → 4.20 (recommended for production). Key highlights: enhanced GPU/AI scheduling, Gateway API GA, improved MachineConfig management, and OVN-Kubernetes enhancements.
 
 ## The Problem
 
-Each OpenShift minor release brings new Kubernetes APIs, operator changes, deprecated features, and infrastructure improvements. Administrators need to understand what changed, what broke, and how to upgrade safely — especially for EUS releases that production clusters depend on for 18 months.
+Each OpenShift minor release brings new Kubernetes APIs, operator changes, deprecated features, and infrastructure improvements. Administrators need to understand what changed, what broke, and how to upgrade safely — especially for EUS releases that production clusters depend on for 18 months or more.
 
 ## Release Overview
 
@@ -36,8 +38,8 @@ Each OpenShift minor release brings new Kubernetes APIs, operator changes, depre
 | **Kubernetes version** | 1.33 |
 | **RHCOS base** | RHEL 9.6 |
 | **Release type** | EUS (Extended Update Support) |
-| **Support duration** | 18 months |
-| **GA date** | Q2 2026 (estimated) |
+| **Support duration** | 18 months (to Apr 21, 2027); EUS Term 1 to Oct 21, 2027, Term 2 to Oct 21, 2028 |
+| **GA date** | October 21, 2025 |
 | **Previous EUS** | 4.18 |
 | **Next EUS** | 4.22 |
 
@@ -212,13 +214,13 @@ kubectl get volumegroupsnapshots  # VolumeGroupSnapshot
 - **EUS-to-EUS for production** — workers reboot once, minimal disruption
 - **Test in staging with production workloads** — not just empty clusters
 - **Migrate deprecated APIs before upgrading** — don't carry technical debt
-- **Plan for 18-month EUS cycle** — schedule the next upgrade before support expires
+- **Plan for the support end date** (Apr 21, 2027 without EUS) — schedule the next upgrade before support expires
 - **Review operator compatibility** — check Red Hat compatibility matrix
 - **Backup etcd** — always, before every minor upgrade
 
 ## Key Takeaways
 
-- 4.20 is EUS — 18 months support, recommended for production
+- 4.20 is EUS — 18 months of standard support (to Apr 21, 2027), up to 36 months with the EUS add-ons
 - Based on Kubernetes 1.33 with sidecar containers GA and in-place pod resize beta
 - Gateway API GA — production-ready alternative to Ingress
 - Upgrade via EUS-to-EUS (4.18→4.20) for single worker reboot

@@ -1,6 +1,6 @@
 ---
 title: "OpenShift 4.21: New Features and Upgrade Guide"
-description: "OpenShift 4.21 new features, K8s 1.34 alignment, upgrade from 4.20. Non-EUS release with latest innovations: in-place pod resize GA, DRA improvements."
+description: "OpenShift 4.21 (GA Feb 3, 2026, Kubernetes 1.34): new features, upgrade from 4.20, and support dates. Non-EUS release, end of life Aug 3, 2027."
 publishDate: "2026-04-16"
 author: "Luca Berton"
 category: "deployments"
@@ -12,7 +12,9 @@ tags:
   - "kubernetes-1.34"
 difficulty: "intermediate"
 timeToComplete: "20 minutes"
+updatedDate: "2026-11-29"
 relatedRecipes:
+  - "openshift-5-0-new-features-guide"
   - "openshift-4-20-new-features-guide"
   - "openshift-support-lifecycle-version-matrix"
   - "kubernetes-openshift-major-minor-upgrade"
@@ -20,11 +22,11 @@ relatedRecipes:
   - "openshift-machineconfig-mcp-guide"
 ---
 
-> 💡 **Quick Answer:** OpenShift 4.21 is a **non-EUS** (standard) release based on Kubernetes 1.34. It gets 12 months of support. Available only via sequential upgrade from 4.20. Key highlights: in-place pod resize GA, Dynamic Resource Allocation improvements, OLM v1 as default, and enhanced observability. Non-EUS releases are typically used in dev/staging or by teams wanting the latest features.
+> 💡 **Quick Answer:** OpenShift 4.21 is a **non-EUS** (standard) release based on Kubernetes 1.34. It went GA on February 3, 2026 and is supported for 18 months, to August 3, 2027, with no EUS option. Available only via sequential upgrade from 4.20. Key highlights: in-place pod resize GA, Dynamic Resource Allocation improvements, OLM v1 as default, and enhanced observability. Non-EUS releases are typically used in dev/staging or by teams wanting the latest features.
 
 ## The Problem
 
-OpenShift 4.21 brings the latest Kubernetes innovations to production. As a non-EUS release, it has a shorter support window (12 months vs 18 for EUS). Teams must decide: upgrade to 4.21 for new features, or stay on 4.20 EUS and wait for 4.22 EUS.
+OpenShift 4.21 brings the latest Kubernetes innovations to production. As a non-EUS release, it has an 18-month life cycle with no extension (an EUS release such as 4.20 or 4.22 can be extended to 24 or 36 months with the EUS add-ons). Teams must decide: upgrade to 4.21 for new features, or stay on 4.20 EUS and wait for 4.22 EUS.
 
 ## Release Overview
 
@@ -34,15 +36,15 @@ OpenShift 4.21 brings the latest Kubernetes innovations to production. As a non-
 | **Kubernetes version** | 1.34 |
 | **RHCOS base** | RHEL 9.6+ |
 | **Release type** | Standard (non-EUS) |
-| **Support duration** | 12 months |
-| **GA date** | Q4 2026 (estimated) |
+| **Support duration** | 18 months (Full Support to Sep 9, 2026; Maintenance to Aug 3, 2027) |
+| **GA date** | February 3, 2026 |
 | **Previous version** | 4.20 (EUS) |
 | **Next EUS** | 4.22 |
 
 ```mermaid
 flowchart LR
-    V420["4.20<br/>(EUS, 18mo)"] -->|"Upgrade"| V421["4.21<br/>(Standard, 12mo)"]
-    V421 -->|"Upgrade"| V422["4.22<br/>(EUS, 18mo)"]
+    V420["4.20<br/>(EUS)"] -->|"Upgrade"| V421["4.21<br/>(Standard, 18mo)"]
+    V421 -->|"Upgrade"| V422["4.22<br/>(EUS)"]
     V420 -.->|"EUS-to-EUS<br/>(skip 4.21)"| V422
     
     style V420 fill:#2ecc71
@@ -257,7 +259,7 @@ watch 'oc get clusterversion; echo; oc get mcp'
 | OLM v1 | Available | **Default** |
 | DRA structured params | Beta | **Enhanced** |
 | Sidecar containers | GA | Improved |
-| Support duration | 18 months | 12 months |
+| Support duration | 18 months, up to 36 with EUS | 18 months |
 | Production recommended | ✅ Yes | ⚠️ For early adopters |
 | Gateway API | 1.1 GA | 1.2 GA |
 | OTel Collector | Tech Preview | **GA** |
@@ -283,7 +285,8 @@ watch 'oc get clusterversion; echo; oc get mcp'
 
 ## Key Takeaways
 
-- 4.21 is non-EUS — 12 months support, best for dev/staging or early adopters
+- 4.21 is non-EUS — 18 months of support (to Aug 3, 2027) and no EUS extension
+- The release after 4.22 is [OpenShift 5.0](/recipes/deployments/openshift-5-0-new-features-guide/) (GA Nov 3, 2026)
 - Kubernetes 1.34 brings in-place pod resize GA — change resources without restarts
 - OLM v1 becomes the default — start migrating from Subscriptions to ClusterExtensions
 - Fluentd removed — must use Vector or OpenTelemetry Collector

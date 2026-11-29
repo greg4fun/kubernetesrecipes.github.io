@@ -1,7 +1,8 @@
 ---
-title: "NFSoRDMA Persistent Volume for Kubernetes"
-description: "Create PersistentVolumes and StorageClasses for NFSoRDMA storage with RDMA transport, optimized mount options, and ReadWriteMany access."
+title: "NFS over RDMA (NFSoRDMA) Persistent Volumes on Kubernetes"
+description: "NFS over RDMA (NFSoRDMA) storage for AI workloads on Kubernetes: PersistentVolume and StorageClass YAML, proto=rdma mount options, and a sizing checklist."
 publishDate: "2026-02-26"
+updatedDate: "2026-11-29"
 author: "Luca Berton"
 category: "storage"
 difficulty: "intermediate"
@@ -312,7 +313,8 @@ kubectl exec -n ai-workloads training-job -- cat /proc/mounts | grep rdma
 # Performance test from inside the pod
 kubectl exec -n ai-workloads training-job -- \
   dd if=/data/test-file of=/dev/null bs=1M count=4096 iflag=direct
-# Expected: 8-12 GB/s with RDMA + jumbo frames
+# Throughput depends on link speed, NFS server and storage media:
+# run the same test on a proto=tcp mount of the same export to see what RDMA adds
 
 # Check NFS stats
 kubectl exec -n ai-workloads training-job -- nfsstat -c
@@ -333,6 +335,28 @@ graph TD
     
     J[Node Selector rdma=true] -->|Ensures| K[Pod on RDMA-capable node]
 ```
+
+## Sizing NFS over RDMA Storage for AI: What to Measure and What to Ask
+
+NFS over RDMA keeps the NFS protocol and replaces the TCP transport with RPC-over-RDMA on InfiniBand or RoCE. The client mounts with `proto=rdma` (port 20049), and data moves between the NIC and memory without the TCP stack and its copies. That lowers CPU use per gigabyte and latency. It does not make the disks behind the NFS server faster.
+
+No single throughput figure is valid for every site. What a pod gets is limited by the slowest of four things: the link speed of the RDMA NICs, the NFS server CPU and memory, the storage media behind the export, and how many clients read at the same time. Measure it on your own hardware with the `dd` test above or with [fio on the NFS volume](/recipes/storage/fio-nfs-benchmark-openshift/), once with `proto=rdma` and once with `proto=tcp`.
+
+If you plan to buy or rent storage for AI training, fine-tuning or MLOps, have these answers ready before you ask a vendor for a quote:
+
+| Topic | What to write down |
+|-------|--------------------|
+| Capacity | Usable capacity today, and growth per year for datasets, checkpoints and model artifacts |
+| Workload | Large sequential reads (training data), checkpoint size and how often you write one, number of small files |
+| Clients | How many GPU nodes mount the export at the same time, and the read throughput each node needs to keep its GPUs busy |
+| Fabric | InfiniBand or RoCE v2, link speed, NIC model, MTU, and for RoCE the lossless settings (PFC, ECN) on the switches |
+| Protocol | NFS version (v3, v4.1, v4.2), `nconnect` or session trunking support, and whether the vendor supports NFS over RDMA on that version |
+| Client stack | Node operating system and kernel, and which RDMA driver stack (in-box or NVIDIA DOCA/MOFED) the vendor supports for NFS over RDMA clients |
+| Kubernetes | Static PVs or a CSI driver, ReadWriteMany, and which mount options the driver passes to the node |
+| Growth | How capacity and throughput scale when you add nodes or shelves, and whether that needs downtime |
+| Operations | Snapshots, replication, support terms, and purchase versus subscription pricing |
+
+Ask every vendor for a proof of concept with your own fio job and your own dataset. A measured number on your fabric is worth more than a datasheet figure.
 
 ## Common Issues
 

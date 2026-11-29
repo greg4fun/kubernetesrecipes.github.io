@@ -15,6 +15,7 @@ timeToComplete: "25 minutes"
 relatedRecipes:
   - "kubernetes-api-versions-explained"
   - "openshift-support-lifecycle-version-matrix"
+  - "what-s-new-in-kubernetes-v1-37-1-patch-release-upgrade-guide"
   - "etcd-backup-restore-kubernetes"
   - "kubernetes-rolling-update-strategy"
   - "kubernetes-pod-priority-preemption"

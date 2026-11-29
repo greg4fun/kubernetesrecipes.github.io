@@ -17,6 +17,7 @@ tags:
 relatedRecipes:
   - "kustomize-vs-helm-comparison"
   - "kubectl-apply-vs-create"
+  - "kustomize-v5-8-3-what-s-new-dependency-cleanup-no-functional-changes"
   - "kubernetes-configmap-guide"
   - "kubernetes-api-resources-explain"
   - "kubernetes-kubectl-wait-scripting"

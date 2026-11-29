@@ -12,6 +12,8 @@ prerequisites:
 relatedRecipes:
   - "kubernetes-rolling-update-strategy"
   - "openclaw-signal-kubernetes"
+  - "kustomize-vs-helm-comparison"
+  - "what-s-new-in-helm-v4-3-0-key-features-and-upgrade-guide"
   - "helm-chart-repositories"
   - "helm-chart-dependencies-guide"
   - "helm-hooks-lifecycle"

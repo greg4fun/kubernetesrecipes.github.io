@@ -16,6 +16,7 @@ tags:
 relatedRecipes:
   - "kubernetes-networkpolicy-guide"
   - "kubernetes-ingress-nginx-guide"
+  - "istio-1-32-0-what-s-new-and-how-to-upgrade-from-1-31-1"
   - "kubernetes-cert-manager-guide"
   - "kubernetes-linkerd-service-mesh-guide"
   - "kubernetes-cilium-networking-guide"

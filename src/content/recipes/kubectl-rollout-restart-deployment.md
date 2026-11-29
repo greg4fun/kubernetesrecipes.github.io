@@ -1,8 +1,9 @@
 ---
-title: "kubectl rollout restart Deployment"
-description: "Restart Kubernetes Deployments, StatefulSets, and DaemonSets with kubectl rollout restart. Zero-downtime rolling restart without changing pod spec."
+title: "kubectl rollout restart: Deployment, StatefulSet, DaemonSet"
+description: "kubectl rollout restart deployment/NAME: restart one Deployment, every Deployment in a namespace, StatefulSets and DaemonSets, watch the rollout and undo it."
 category: "deployments"
 publishDate: "2026-04-20"
+updatedDate: "2026-11-29"
 author: "Luca Berton"
 difficulty: "beginner"
 timeToComplete: "5 minutes"
@@ -15,7 +16,7 @@ relatedRecipes:
   - "deployment-strategies"
 ---
 
-> 💡 **Quick Answer:** `kubectl rollout restart deployment/myapp` triggers a zero-downtime rolling restart by adding a `restartedAt` annotation. Pods are replaced one by one using the deployment's `maxSurge`/`maxUnavailable` strategy.
+> 💡 **Quick Answer:** `kubectl rollout restart deployment/myapp` triggers a rolling restart by adding a `kubectl.kubernetes.io/restartedAt` annotation to the pod template. Pods are replaced using the Deployment's `maxSurge`/`maxUnavailable` strategy, so there is no downtime when the Deployment has more than one replica and a readiness probe. There is no `kubectl restart` command: `rollout restart` is the way to restart a Deployment, StatefulSet or DaemonSet.
 
 ## The Problem
 
@@ -80,6 +81,24 @@ kubectl get deployment myapp -o jsonpath='{.spec.template.metadata.annotations.k
 # 2026-04-20T15:30:00Z
 ```
 
+### kubectl restart deployment or pod: the Options
+
+`kubectl restart` does not exist. Pick one of these:
+
+```bash
+# Rolling restart of a workload (recommended)
+kubectl rollout restart deployment/myapp
+
+# Restart one pod: delete it, its controller creates a replacement
+kubectl delete pod myapp-7d4b9c6f5-x2x8k
+
+# Stop everything, then start again (causes downtime)
+kubectl scale deployment/myapp --replicas=0
+kubectl scale deployment/myapp --replicas=3
+```
+
+A pod that no controller owns (created with `kubectl run`) is not recreated after `kubectl delete pod`.
+
 ### Restart All Deployments in a Namespace
 
 ```bash
@@ -141,7 +160,7 @@ spec:
 |-------|-------|-----|
 | Rollout stuck | New pods failing readiness | Check pod logs, fix probe |
 | All pods restarted at once | `maxUnavailable: 100%` | Set conservative strategy |
-| ConfigMap not picked up | Mounted as subPath | Restart won't help for subPath mounts |
+| ConfigMap change not visible in running pods | Env vars and `subPath` mounts are never updated live | Run `kubectl rollout restart`: the new pods read the new ConfigMap |
 | Restart too slow | Low maxSurge | Increase maxSurge for faster rollout |
 | "error: rollout restart is not supported" | Wrong resource type | Only Deployment, StatefulSet, DaemonSet supported |
 
@@ -155,7 +174,7 @@ spec:
 
 ## Key Takeaways
 
-- `kubectl rollout restart` is zero-downtime — uses the deployment's rolling update strategy
+- `kubectl rollout restart` uses the workload's rolling update strategy — no downtime with 2+ replicas and a readiness probe
 - Works on Deployments, StatefulSets, and DaemonSets
 - Adds `restartedAt` annotation — doesn't change your image or config
 - Use `rollout undo` to immediately rollback if something breaks

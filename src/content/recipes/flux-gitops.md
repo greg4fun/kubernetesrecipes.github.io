@@ -11,6 +11,7 @@ author: "Luca Berton"
 relatedRecipes:
   - "helm-chart-basics"
   - "argocd-gitops"
+  - "what-s-new-in-flux-v2-10-0-gitops-toolkit-upgrade-guide"
   - "kubernetes-kustomize-guide"
   - "kubernetes-tekton-pipelines-guide"
   - "kubernetes-blue-green-deployment"

@@ -1,6 +1,6 @@
 ---
 title: "VT-x vs VT-d vs SR-IOV Explained"
-description: "Understand the difference between CPU virtualization (VT-x/SVM), I/O virtualization (VT-d/AMD-Vi/IOMMU), and SR-IOV. Which to enable or disable for GPU"
+description: "VT-x vs VT-d vs SR-IOV: CPU virtualization (VT-x/AMD-V), IOMMU (VT-d/AMD-Vi) and NIC virtual functions, and which BIOS settings GPU nodes need on or off."
 tags:
   - "virtualization"
   - "iommu"
@@ -9,6 +9,7 @@ tags:
   - "gpu-direct"
 category: "networking"
 publishDate: "2026-05-08"
+updatedDate: "2026-11-29"
 author: "Luca Berton"
 difficulty: "intermediate"
 relatedRecipes:
@@ -18,7 +19,7 @@ relatedRecipes:
   - "openshift-sriov-mmio-resources-fix"
 ---
 
-> 💡 **Quick Answer:** VT-x (CPU virtualization) and VT-d (I/O virtualization/IOMMU) are completely different technologies. You can disable VT-d (IOMMU) to fix GPU-Direct P2P issues without affecting containers — containers only need VT-x. SR-IOV specifically requires VT-d enabled.
+> 💡 **Quick Answer:** VT-x (CPU virtualization) and VT-d (I/O virtualization/IOMMU) are completely different technologies. You can disable VT-d (IOMMU) to fix GPU-Direct P2P issues without affecting containers: runc/crun containers run on kernel namespaces and cgroups and need neither VT-x nor VT-d. Keep VT-x on for KVM-based workloads (KubeVirt VMs, Kata Containers). SR-IOV specifically requires VT-d enabled.
 
 ## The Problem
 
@@ -38,8 +39,8 @@ Disabling the wrong one breaks your cluster. Disabling the right one gives you G
 Technology    Full Name                  Layer     What It Does
 ──────────────────────────────────────────────────────────────────────────
 VT-x / SVM   CPU Virtualization         CPU       Hardware-assisted VM execution
-              (Intel VT-x / AMD-V SVM)             Containers use this via namespaces
-                                                    NEVER disable on K8s nodes
+              (Intel VT-x / AMD-V SVM)             Needed by KVM: KubeVirt VMs, Kata
+                                                    Plain containers do not use it
 
 VT-d / AMD-Vi I/O Virtualization        PCIe/DMA  IOMMU — translates DMA addresses
               (Intel VT-d / AMD-Vi)                Isolates device DMA per VM/container
@@ -68,13 +69,13 @@ SR-IOV        Single Root I/O Virt.     NIC/PCIe  Splits 1 physical NIC into N V
           │                  │
           ▼                  ▼
    ┌─────────────┐    ┌─────────────┐
-   │ Containers  │    │ DMA Isolation│
+   │ KVM/QEMU    │    │ DMA Isolation│
    │ VMs         │    │ Device Pass- │
-   │ KVM/QEMU    │    │ through      │
-   │ cgroups     │    │ SR-IOV VFs   │
+   │ KubeVirt    │    │ through      │
+   │ Kata microVM│    │ SR-IOV VFs   │
    └─────────────┘    └─────────────┘
 
-VT-x: Required for containers and VMs (CPU instruction trapping)
+VT-x: Required for KVM VMs and Kata microVMs (plain containers do not use it)
 VT-d: Required ONLY for DMA isolation / SR-IOV / VM device passthrough
 SR-IOV: Requires VT-d (VFs need IOMMU address translation)
 ```
@@ -85,14 +86,14 @@ SR-IOV: Requires VT-d (VFs need IOMMU address translation)
 VT-x / AMD-V SVM (CPU Virtualization):
 ────────────────────────────────────────
 Used by:
-  ✅ Docker / containerd (via Linux namespaces/cgroups)
-  ✅ KVM / QEMU virtual machines
+  ✅ KVM / QEMU virtual machines (KubeVirt, OpenShift Virtualization)
   ✅ Kata Containers (microVMs)
-  ✅ Kubernetes (all Pod execution)
-  
-Disable? NEVER on a K8s/OpenShift node
-Impact if disabled: Containers still work (they don't use VT-x directly)
-                    but some runtimes (Kata) and all VMs will break
+  ✅ gVisor, only when runsc uses its KVM platform
+  ❌ NOT used by runc/crun containers (namespaces + cgroups, no hypervisor)
+
+Disable? No reason to: it has no effect on GPU/PCIe performance
+Impact if disabled: runc/crun Pods still work (they don't use VT-x),
+                    but Kata Containers and all KVM VMs will break
 
 ─────────────────────────────────────────────────────────────────
 VT-d / AMD-Vi (I/O Virtualization / IOMMU):
@@ -149,7 +150,7 @@ Inference only (no P2P needed)        ON      ON      ON       Don't care
 ```text
 Bare-metal GPU training (no SR-IOV):
 ────────────────────────────────────────
-VT-x / AMD-V:              ENABLED  (containers need it)
+VT-x / AMD-V:              ENABLED  (needed only for KVM: KubeVirt, Kata)
 VT-d / AMD-Vi:             DISABLED (removes IOMMU overhead + ACS)
 SR-IOV:                    DISABLED (no VFs needed)
 Above 4G Decoding:         ENABLED  (large BAR GPUs)
@@ -225,9 +226,9 @@ lspci 2>/dev/null | grep -c "Virtual Function"
 - **Cause**: SR-IOV requires IOMMU for VF DMA translation — this is expected
 - **Fix**: Choose one: VT-d on (with [ACS override](/recipes/ai/disable-acs-pcie-gpu-direct-p2p/)) for SR-IOV, or VT-d off (use host NIC)
 
-### Containers broken after disabling VT-x
-- **Cause**: Kata Containers or gVisor require hardware virtualization
-- **Fix**: Never disable VT-x; disable VT-d instead for GPU performance
+### Kata or KubeVirt workloads broken after disabling VT-x
+- **Cause**: Kata Containers and KubeVirt VMs run on KVM, which needs VT-x/AMD-V (gVisor needs it only with its KVM platform). Pods on runc/crun keep working
+- **Fix**: Re-enable VT-x; disable VT-d instead for GPU performance
 
 ### Confused by BIOS labels
 - **Cause**: BIOS vendors use different names for the same thing
@@ -235,7 +236,7 @@ lspci 2>/dev/null | grep -c "Virtual Function"
 
 ## Best Practices
 
-1. **Never disable VT-x** on Kubernetes nodes — containers and security depend on it
+1. **Leave VT-x on** — it does not affect GPU/PCIe performance, and KubeVirt and Kata Containers need it (plain containers do not)
 2. **VT-d is safe to disable** on dedicated GPU compute nodes (no SR-IOV needed)
 3. **If you need SR-IOV VFs**: keep VT-d on + `iommu=pt` + ACS override
 4. **Label nodes by capability** — `gpu-direct: true` vs `sriov: true` for scheduling
@@ -245,9 +246,9 @@ lspci 2>/dev/null | grep -c "Virtual Function"
 ## Key Takeaways
 
 - **VT-x** (CPU) ≠ **VT-d** (I/O/IOMMU) ≠ **SR-IOV** (NIC virtualization)
-- Containers need VT-x, NOT VT-d — safe to disable IOMMU for GPU performance
+- Containers (runc/crun) need neither VT-x nor VT-d; VT-x matters for KVM (KubeVirt, Kata) — safe to disable IOMMU for GPU performance
 - SR-IOV requires VT-d — you can't have VFs without IOMMU
 - Disabling VT-d removes IOMMU overhead AND eliminates ACS blocking
 - The simple path for GPU training: VT-d OFF, SR-IOV OFF, use host InfiniBand directly
 - If SR-IOV needed: VT-d ON + `iommu=pt` + ACS off via BIOS, `setpci` or `pci=disable_acs_redir=` (slight overhead)
-- Never confuse VT-x with VT-d — disabling VT-x can break your cluster
+- Never confuse VT-x with VT-d — disabling VT-x breaks KVM-based workloads and does nothing for GPU performance

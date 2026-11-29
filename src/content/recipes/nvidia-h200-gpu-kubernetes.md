@@ -15,6 +15,7 @@ tags:
 relatedRecipes:
   - "nvidia-h300-gpu-kubernetes"
   - "gpu-operator-clusterpolicy-reference"
+  - "h200-nvl4-topology-bandwidth-tiers-kubernetes"
   - "gpu-operator-mofed-driver"
   - "deploy-llama2-70b-kubernetes"
   - "triton-tensorrt-llm-kubernetes"

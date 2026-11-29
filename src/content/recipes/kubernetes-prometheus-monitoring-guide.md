@@ -18,6 +18,7 @@ tags:
 relatedRecipes:
   - "alertmanager-configuration"
   - "grafana-kubernetes-monitoring-dashboards"
+  - "what-s-new-in-prometheus-operator-v0-95-1-maintenance-release"
   - "kubernetes-log-aggregation-loki"
   - "kubernetes-metrics-server-top"
   - "kubernetes-probes-liveness-readiness"
