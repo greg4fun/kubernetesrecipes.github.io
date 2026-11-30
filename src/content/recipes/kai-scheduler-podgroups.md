@@ -38,7 +38,7 @@ Distributed training jobs require all worker pods to start simultaneously. If on
 
 ## The Solution
 
-Use KAI Scheduler's PodGroups for gang (batch) scheduling. All pods in a group are scheduled together or none at all, preventing resource waste and deadlocks in distributed training scenarios.
+Use [KAI Scheduler](/recipes/ai/kai-scheduler-installation/)'s PodGroups for gang (batch) scheduling. All pods in a group are scheduled together or none at all, preventing resource waste and deadlocks in distributed training scenarios.
 
 ## PodGroup Gang Scheduling Architecture
 

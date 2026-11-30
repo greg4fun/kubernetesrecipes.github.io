@@ -232,7 +232,7 @@ oc cp my-pod:/tmp/core.dump ./core.dump
 - Same syntax as `kubectl cp` (OpenShift wrapper)
 - Best for single files; `oc rsync` better for directories/incremental
 - No progress indicator — use rsync for large transfers
-- Fallbacks when no tar: `oc exec ... -- cat`, base64 exec, debug Pod, PVC mount Pod
+- Fallbacks when no tar: `oc exec ... -- cat`, base64 exec, [debug Pod](/recipes/troubleshooting/kubernetes-debug-pods/), PVC mount Pod
 - Always use absolute paths inside the Pod
 - Trailing slash matters: `/data` vs `/data/` changes copy behavior
 - Binary-safe: works for heap dumps, core files, images, databases

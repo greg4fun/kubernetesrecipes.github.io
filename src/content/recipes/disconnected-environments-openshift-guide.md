@@ -138,7 +138,7 @@ oc-mirror v2 supports multi-enclave workflows with `registries.conf` files and i
 - **Test the full lifecycle** in staging — mirror, install, upgrade, Operator install
 - **Automate mirror refresh** — schedule regular oc-mirror runs on the connected bastion
 - **Document your image inventory** — know exactly which images your workloads need
-- **Plan storage carefully** — mirror registries grow quickly with multiple OCP versions and Operators
+- **Plan storage carefully** — mirror registries grow quickly with multiple [OCP versions](/recipes/configuration/openshift-support-lifecycle-version-matrix/) and Operators
 
 ## Key Takeaways
 

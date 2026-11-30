@@ -327,7 +327,7 @@ data:
 2. **3 replicas minimum** with `min.insync.replicas: 2`
 3. **JBOD storage** with fast SSDs for high-throughput clusters
 4. **Rack awareness** — spread brokers across availability zones
-5. **Pod anti-affinity** — never co-locate brokers on same node
+5. **[Pod anti-affinity](/recipes/deployments/kubernetes-pod-affinity-antiaffinity/)** — never co-locate brokers on same node
 6. **KafkaUser for ACLs** — per-service credentials with least privilege
 7. **Monitor under-replicated partitions** — early warning for data loss risk
 

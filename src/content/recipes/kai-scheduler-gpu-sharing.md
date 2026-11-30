@@ -38,7 +38,7 @@ GPUs are expensive resources that often sit underutilized. Small inference workl
 
 ## The Solution
 
-Use KAI Scheduler's GPU sharing capabilities with MIG (Multi-Instance GPU), time-slicing, or fractional GPU allocation. Combined with bin packing strategies, you can dramatically improve GPU utilization.
+Use [KAI Scheduler](/recipes/ai/kai-scheduler-installation/)'s GPU sharing capabilities with MIG (Multi-Instance GPU), time-slicing, or fractional GPU allocation. Combined with bin packing strategies, you can dramatically improve GPU utilization.
 
 ## GPU Sharing Architecture
 

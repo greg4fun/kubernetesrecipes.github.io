@@ -124,7 +124,7 @@ graph TD
 
 **Helm chart too complex to customize**: Use Kustomize post-rendering: `helm template | kustomize build`. ArgoCD supports this natively.
 
-**Kustomize overlays growing too large**: If you have 50+ patches per overlay, the app may be better served by a Helm chart with values files.
+**[Kustomize overlays](/recipes/configuration/kubernetes-kustomize-overlays-guide/) growing too large**: If you have 50+ patches per overlay, the app may be better served by a Helm chart with values files.
 
 ## Best Practices
 

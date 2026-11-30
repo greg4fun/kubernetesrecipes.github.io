@@ -325,7 +325,7 @@ graph TD
 - Always drain GPU workloads before NIC driver upgrades — nvidia_peermem refcount > 0 will block reload
 - Set `RESTORE_DRIVER_ON_POD_TERMINATION=true` if you want host drivers restored when the container is removed
 - Monitor the readiness flag `/run/mellanox/drivers/.driver-ready` via startup probe — don't assume the driver is loaded when the pod is Running
-- For DTK builds on OpenShift: pre-build for N+1 OCP version before upgrading
+- For DTK builds on OpenShift: pre-build for N+1 [OCP version](/recipes/configuration/openshift-support-lifecycle-version-matrix/) before upgrading
 
 ## Key Takeaways
 

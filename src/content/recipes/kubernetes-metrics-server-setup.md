@@ -149,7 +149,7 @@ spec:
 
 - **Always install in production clusters** — HPA and VPA depend on it
 - **Use proper TLS in production** — `--kubelet-insecure-tls` is for dev only
-- **Deploy 2 replicas for HA** — with pod anti-affinity across nodes
+- **Deploy 2 replicas for HA** — with [pod anti-affinity](/recipes/deployments/kubernetes-pod-affinity-antiaffinity/) across nodes
 - **Set resource requests** — Metrics Server itself needs CPU/memory
 - **Metrics Server ≠ Prometheus** — it provides current metrics only (no history)
 - **Check metric-resolution** — default 60s; lower to 15s for faster HPA response

@@ -431,7 +431,7 @@ oc exec -it mariadb-0 -n mariadb -- ls -la /var/lib/mysql/
 - **Set `strategy: Recreate` for single-instance** — prevents two pods writing to same PVC
 - **Liveness probe: connect only** — don't query-check in liveness (causes thundering herd)
 - **Readiness probe: check wsrep_ready for Galera** — prevents routing to unsynced nodes
-- **Pod anti-affinity for Galera** — spread replicas across nodes for HA
+- **[Pod anti-affinity](/recipes/deployments/kubernetes-pod-affinity-antiaffinity/) for Galera** — spread replicas across nodes for HA
 - **Secrets for passwords** — never hardcode credentials in manifests
 
 ## Key Takeaways
