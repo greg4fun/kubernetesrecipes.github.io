@@ -247,7 +247,7 @@ spec:
 ## Best Practices
 
 - **One Git repo for platform, one per app team** — platform team owns infra, app teams own their services
-- **Kustomize overlays for environments** — base config + per-environment patches, never duplicate
+- **[Kustomize overlays](/recipes/configuration/kubernetes-kustomize-overlays-guide/) for environments** — base config + per-environment patches, never duplicate
 - **Progressive rollouts** — canary → early adopters → general availability for production changes
 - **Self-heal everything** — `selfHeal: true` ensures Git remains the source of truth
 - **Shard ArgoCD for scale** — beyond 50 clusters, shard the application controller

@@ -542,7 +542,7 @@ volumeMounts:
 - **Set the right env var for your runtime** — `SSL_CERT_FILE` for Go, `NODE_EXTRA_CA_CERTS` for Node.js, `REQUESTS_CA_BUNDLE` for Python
 - **Use `subPath`** when mounting into existing directories to avoid hiding other files
 - **Use the init container pattern** to merge custom CAs with system CAs — some apps need the complete chain
-- **Automate with Kustomize overlays** — define the CA ConfigMap and volume mounts in a base, overlay per environment
+- **Automate with [Kustomize overlays](/recipes/configuration/kubernetes-kustomize-overlays-guide/)** — define the CA ConfigMap and volume mounts in a base, overlay per environment
 - **Never use `insecureSkipVerify`** — it defeats TLS entirely; always add the CA properly
 - **Plan for CA rotation** — ConfigMaps update automatically in mounted volumes (within kubelet sync period), but pods may need restart
 - **Prefer containerd `certs.d`** over node-level trust for registry-only use cases — it's more targeted and doesn't require `update-ca-certificates`

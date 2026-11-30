@@ -218,7 +218,7 @@ graph TD
 ## Common Issues
 
 - **Driver incompatible with new kernel** — always check kernel support before OCP upgrade; open modules reduce but don't eliminate this risk
-- **MOFED fails after OCP upgrade** — MOFED must be rebuilt for new kernel; pre-build DOCA image for N+1 OCP version
+- **MOFED fails after OCP upgrade** — MOFED must be rebuilt for new kernel; pre-build DOCA image for N+1 [OCP version](/recipes/configuration/openshift-support-lifecycle-version-matrix/)
 - **Firmware mismatch after MOFED upgrade** — check firmware compatibility matrix; upgrade firmware before or with MOFED
 - **Rollback needed but matrix not updated** — always keep `rollback` entry in matrix; tag Git at each stable point
 

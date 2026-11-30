@@ -111,7 +111,7 @@ spec:
     }
 ```
 
-NCCL environment variables for pods:
+[NCCL environment variables](/recipes/ai/nccl-environment-variables-reference-kubernetes/) for pods:
 ```yaml
 env:
   - name: NCCL_DEBUG

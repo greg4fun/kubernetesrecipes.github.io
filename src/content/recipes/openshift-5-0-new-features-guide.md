@@ -71,7 +71,7 @@ Dates come from Red Hat's product life cycle data; the Kubernetes and RHCOS fact
 ### Nodes, registries and storage
 
 - Dynamic Resource Allocation (DRA) improvements.
-- Project-scoped image pull secrets for mirrored registries are generally available.
+- Project-scoped [image pull secrets](/recipes/configuration/image-pull-secrets/) for mirrored registries are generally available.
 - Container image signature verification with sigstore.
 - CSI volume group snapshots are generally available; changed block tracking is a Technology Preview.
 - oc-mirror plugin v1 is gone from the documentation; mirror with oc-mirror plugin v2.
