@@ -75,7 +75,15 @@ flowchart LR
 | `RestApi` | `slurmrestd` | REST API, also used for metrics/autoscaling |
 | `Token` | — | JWT tokens for `slurmrestd` clients |
 
-The operator runs Slurm in **configless** mode with **dynamic nodes**: workers fetch config from `slurmctld` and register themselves, so scaling a NodeSet needs no `slurm.conf` edit. ConfigMap changes are pushed to the running cluster without restarting the scheduler.
+The operator turns on the Slurm features that containerized operation needs:
+
+- **Configless mode**: workers fetch config from `slurmctld`, so no shared filesystem is needed for `slurm.conf`.
+- **Dynamic nodes**: workers register on startup, so scaling a NodeSet needs no `slurm.conf` edit.
+- **`auth/slurm` with `use_client_ids`**: cluster-wide authentication with no per-node identity service (no munge).
+
+ConfigMap and Secret changes are pushed from the controller to every worker without restarting the scheduler. From Slurm 25.11, `slurmd` enforces cgroup v2 isolation inside its container, so concurrent jobs from different users on one worker are isolated. The reference images (and their Dockerfiles) are a starting point: extend them with your libraries, or build your own as long as they contain a working Slurm install.
+
+Operator v1.1.0 added three things: **DaemonSet-style scaling**, where a `nodeSelector` gives a fixed 1:1 worker-to-node mapping; **dynamic topology**, where workers register the topology of the Kubernetes node they run on; and **automatic recreation** of worker pods that are healthy but never registered with Slurm.
 
 ### Step 1: Install cert-manager
 

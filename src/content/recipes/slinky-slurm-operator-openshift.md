@@ -62,7 +62,7 @@ Start with `anyuid` for a functional test. Move to `privileged` (scoped to the `
 ```bash
 helm install slurm-operator-crds \
   oci://ghcr.io/slinkyproject/charts/slurm-operator-crds \
-  --namespace slinky --create-namespace
+  --namespace slinky --create-namespace --server-side=false
 
 helm install slurm-operator \
   oci://ghcr.io/slinkyproject/charts/slurm-operator \
@@ -119,8 +119,15 @@ spec:
       requests:
         storage: 4Gi
     accessModes: [ReadWriteOnce]
+  reconfigure:
+    image: ghcr.io/slinkyproject/slurmctld:25.11-ubuntu24.04
+    resources: {}
+  logfile:
+    image: docker.io/library/alpine:latest
+    resources: {}
   extraConf: |
     PartitionName=all Nodes=ALL Default=YES MaxTime=UNLIMITED State=UP
+    # Keep finished jobs visible to scontrol for 1h (default 300s)
     MinJobAge=3600
 ---
 apiVersion: slinky.slurm.net/v1beta1
@@ -141,12 +148,23 @@ spec:
     resources:
       requests: {cpu: "1", memory: 2Gi}
       limits:   {cpu: "2", memory: 4Gi}
+    env:
+      - name: POD_CPUS
+        value: "0"
+      - name: POD_MEMORY
+        value: "0"
+  logfile:
+    image: docker.io/library/alpine:latest
+    resources: {}
   template:
     spec:
+      hostname: slinky-        # Slurm node names become slinky-0, slinky-1, ...
       nodeSelector:
         kubernetes.io/os: linux
   updateStrategy:
     type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 100%
 ```
 
 ```bash
@@ -161,23 +179,86 @@ Startup takes 1–3 minutes; workers sit in `Init` until `slurmctld` answers. In
 
 Field names can shift between operator releases — check `oc explain controller.spec` and `oc explain nodeset.spec` against your installed CRDs.
 
+You can run more than one `slurmd` pod on the same OpenShift worker. Slurm sees them as separate compute nodes, but they share the node's CPU, memory, GPUs and network. Set requests and limits carefully if you do, or keep one worker pod per node, which is what the operator assumes at scale.
+
 ### Step 4: Submit a job
 
-The controller pod has the Slurm client tools:
+Without a LoginSet, the controller pod acts as your login node: it has `sbatch`, `srun`, `squeue` and `scontrol`. First confirm Slurm sees the workers:
 
 ```bash
-oc exec -n slurm slurm-controller-0 -c slurmctld -- sinfo
+CONTROLLER_POD=$(oc get pods -n slurm -l app.kubernetes.io/name=slurmctld \
+  -o jsonpath='{.items[0].metadata.name}')
+oc exec -n slurm $CONTROLLER_POD -c slurmctld -- sinfo
+# PARTITION            AVAIL  TIMELIMIT  NODES  STATE NODELIST
+# slurm-worker-slinky     up   infinite      2   idle slinky-[0-1]
+# all*                    up   infinite      2   idle slinky-[0-1]
+```
 
+Each NodeSet with `partition.enabled: true` gets its own partition; `all` comes from `extraConf`.
+
+Submit a job and find its output. With no shared filesystem, `--output` is written **on the worker that ran the job**, not on the controller:
+
+```bash
 oc exec -n slurm slurm-controller-0 -c slurmctld -- \
   sbatch --output=/tmp/test-job.out \
   --wrap="echo 'Hello from Slurm!' && hostname && date"
-# Submitted batch job 1
+# Submitted batch job 11
 
-oc exec -n slurm slurm-controller-0 -c slurmctld -- scontrol show job 1
-oc exec -n slurm slurm-controller-0 -c slurmctld -- squeue
+oc exec -n slurm slurm-controller-0 -c slurmctld -- scontrol show job 11 | grep -E "JobState|NodeList"
+#    JobState=COMPLETED Reason=None ...
+#    NodeList=slinky-0
 
-oc scale nodeset slurm-worker-slinky -n slurm --replicas=4
+oc exec -n slurm slurm-worker-slinky-0 -c slurmd -- cat /tmp/test-job.out
 ```
+
+Request specific resources and check what was allocated:
+
+```bash
+oc exec -n slurm slurm-controller-0 -c slurmctld -- \
+  sbatch --cpus-per-task=1 --mem=1G --output=/tmp/resource-job.out \
+  --wrap="nproc && free -h"
+
+oc exec -n slurm slurm-controller-0 -c slurmctld -- \
+  scontrol show job <JOB_ID> | grep -E "ReqTRES|AllocTRES"
+#    ReqTRES=cpu=1,mem=1G,node=1,billing=1
+#    AllocTRES=cpu=2,mem=1G,node=1,billing=2
+```
+
+`AllocTRES=cpu=2` for a 1-CPU request is normal on hyperthreaded nodes: Slurm allocates whole cores, and each core here has 2 threads (`S:C:T=1:8:2` in `sinfo -N -l`).
+
+Submit a batch script (here embedding a Python program):
+
+```bash
+oc exec -i -n slurm slurm-controller-0 -c slurmctld -- \
+  bash -c 'cat > /tmp/pyjob.sh' <<'EOF'
+#!/bin/bash
+#SBATCH --job-name=pyjob
+#SBATCH --output=/tmp/pyjob.out
+python3 - <<'PY'
+import statistics
+data = [i % 10 for i in range(1000)]
+print("Mean:", statistics.mean(data), "Stdev:", statistics.stdev(data))
+PY
+EOF
+
+oc exec -n slurm slurm-controller-0 -c slurmctld -- sbatch /tmp/pyjob.sh
+oc exec -n slurm slurm-controller-0 -c slurmctld -- squeue
+```
+
+### Step 5: Scale the NodeSet
+
+```bash
+oc scale nodeset slurm-worker-slinky -n slurm --replicas=4
+oc exec -n slurm slurm-controller-0 -c slurmctld -- sinfo -N -l
+# slinky-[0-3] appear as idle — dynamic nodes, no slurm.conf edit
+
+oc scale nodeset slurm-worker-slinky -n slurm --replicas=2
+# nodes being removed are drained first; running jobs finish
+```
+
+For load-based scaling, drive the NodeSet with KEDA on Slurm's Prometheus metrics. See [Slurm GPU workloads with Slinky](/recipes/ai/slurm-gpu-workloads-kubernetes-slinky/).
+
+> ⚠️ In the Red Hat walkthrough, workers with pod limits of 2 CPU / 4 Gi register in `sinfo` with the **host's** 16 CPUs and ~63 GB, and a job with no `--mem` is given all of that memory (`ReqTRES=mem=63274M`). Slurm can then place more work in the pod than its cgroup limit allows. In production, either size `slurmd` to (almost) the whole node, or set `DefMemPerCPU` in `extraConf` and keep pod requests aligned with what Slurm advertises.
 
 ### Alternative: the full Helm pattern with login pods
 
@@ -247,21 +328,50 @@ oc get pod slurm-controller-0 -n slurm -o jsonpath='{.metadata.annotations.opens
 
 If it says `restricted-v2`, re-run `oc adm policy add-scc-to-user anyuid -z default -n slurm` and delete the pod.
 
-### `container not found (slurmctld)` on `oc exec`
+### Certificate or webhook errors when creating CRs
 
-The controller isn't ready yet. Wait for `3/3 Running`.
+cert-manager isn't healthy. Check `oc get pods -n cert-manager`. Also make sure your manifests use the API version the installed operator serves (`v1beta1` vs older `v1alpha1`): `oc api-resources --api-group=slinky.slurm.net`.
+
+### `container not found (slurmctld)` or `(slurmd)` on `oc exec`
+
+The pod is still in `Init` or crash-looping. Wait for `3/3` (controller) or `2/2` (worker), and check the real container names:
+
+```bash
+oc get pods -n slurm -l app.kubernetes.io/name=slurmctld
+oc get pod slurm-worker-slinky-0 -n slurm -o jsonpath='{.spec.containers[*].name}'
+```
+
+If the controller is in `CrashLoopBackOff`, fix it first. Workers wait or fail until it is ready.
 
 ### `manifest unknown` pulling images
 
-The tag in your CR doesn't exist. Fix it with `oc edit controller slurm -n slurm` (and the NodeSet), keeping controller and worker tags identical.
+The tag in your CR doesn't exist. Fix it with `oc edit controller slurm -n slurm` (`spec.slurmctld.image`) and the NodeSet (`spec.slurmd.image`), keeping both on the same tag.
 
 ### `Unable to contact slurm controller (connect failure)`
 
-Workers resolve the controller at `slurm-controller.slurm:6817`. Check the Service exists and no NetworkPolicy blocks port 6817 between pods in the namespace.
+Workers reach the controller at `slurm-controller.slurm:6817`. Check the Service and DNS from a worker:
+
+```bash
+oc get svc -n slurm
+oc exec -n slurm slurm-worker-slinky-0 -c slurmd -- getent hosts slurm-controller.slurm
+```
+
+Also check that no NetworkPolicy blocks port 6817. Once the controller is ready, restart the workers so they retry.
 
 ### `Insane message length`
 
-Version mismatch between `slurmctld` and `slurmd`, or a mismatched `slurm.key`. Align tags, then `oc delete pod -n slurm -l app.kubernetes.io/name=slurmd`.
+Version mismatch between `slurmctld` and `slurmd`, or a mismatched `slurm.key`. If the NodeSet sets no image, the operator's default may differ from your controller's. Compare the two:
+
+```bash
+oc get controller slurm -n slurm -o jsonpath='{.spec.slurmctld.image}'
+oc get nodeset slurm-worker-slinky -n slurm -o jsonpath='{.spec.slurmd.image}'
+```
+
+Align the tags, then `oc delete pod -n slurm -l app.kubernetes.io/name=slurmd` and let the operator recreate the workers.
+
+### `scontrol show job` says the job ID is invalid
+
+Finished jobs are purged from memory after `MinJobAge` (300 s by default). Raise it in `extraConf`, as in the Controller above, or enable accounting and use `sacct`.
 
 ## Best Practices
 

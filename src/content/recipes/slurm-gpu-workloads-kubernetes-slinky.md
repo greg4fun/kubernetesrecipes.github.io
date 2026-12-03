@@ -243,6 +243,8 @@ spec:
 
 Scale-in is safe: the operator drains the Slurm node, waits for its jobs, and prefers removing pods whose jobs finish soonest.
 
+KEDA is the path the upstream docs use. The NodeSet also exposes the scale subresource, so a plain `HorizontalPodAutoscaler` on Slurm metrics (through a Prometheus adapter) works too. That is how NVIDIA describes scaling "from a single pod to every available worker node".
+
 ### Step 6: Maintenance without killing jobs
 
 ```bash
