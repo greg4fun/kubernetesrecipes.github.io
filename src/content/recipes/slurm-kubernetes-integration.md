@@ -10,6 +10,9 @@ prerequisites:
   - "SLURM cluster (or slurmctld access)"
   - "NVIDIA GPU Operator installed"
 relatedRecipes:
+  - "slinky-slurm-operator-kubernetes"
+  - "slinky-slurm-operator-openshift"
+  - "slurm-gpu-workloads-kubernetes-slinky"
   - "mpi-operator-kubernetes"
   - "nvidia-pyxis-slurm-containers"
   - "ai-batch-processing-volcano"
@@ -26,7 +29,7 @@ author: "Luca Berton"
 publishDate: "2026-02-26"
 ---
 
-> 💡 **Quick Answer:** Bridge SLURM and Kubernetes using three approaches: **SLURM-on-K8s** (run slurmctld/slurmd in pods), **Sunk** (submit SLURM jobs from K8s), or **hybrid scheduling** (SLURM for HPC training, K8s for inference serving). For GPU AI workloads, combine with NVIDIA Pyxis for container-native SLURM jobs.
+> 💡 **Quick Answer:** Bridge SLURM and Kubernetes using three approaches: **SLURM-on-K8s** (run slurmctld/slurmd in pods, ideally with the Slinky slurm-operator), **Sunk** (submit SLURM jobs from K8s), or **hybrid scheduling** (SLURM for HPC training, K8s for inference serving). For GPU AI workloads, combine with NVIDIA Pyxis for container-native SLURM jobs.
 
 ## The Problem
 
@@ -40,6 +43,8 @@ Many organizations run both SLURM (for HPC/AI training) and Kubernetes (for serv
 ## The Solution
 
 ### Approach 1: SLURM Inside Kubernetes
+
+> **Prefer an operator for this approach.** The manifests below show what running Slurm in pods involves, but in production use the Slinky **slurm-operator** (SchedMD/NVIDIA), which handles dynamic node registration, auth keys, drain-safe scale-in and rolling upgrades for you. See [Run Slurm on Kubernetes with the Slinky Operator](/recipes/ai/slinky-slurm-operator-kubernetes/), [Slinky on OpenShift](/recipes/ai/slinky-slurm-operator-openshift/) and [Slurm GPU workloads with Slinky](/recipes/ai/slurm-gpu-workloads-kubernetes-slinky/).
 
 ```yaml
 # Run SLURM controller as a K8s StatefulSet

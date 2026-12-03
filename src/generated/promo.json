@@ -1,28 +1,29 @@
 {
-  "id": "lf-halloween-2026",
-  "start": "2026-10-28",
-  "end": "2026-10-30T00:00:00.000Z",
-  "href": "https://www.awin1.com/cread.php?awinmid=85919&awinaffid=1937397&ued=https%3A%2F%2Ftraining.linuxfoundation.org%2Foctober-2026-flash%2F",
-  "code": "TREATS35LUCA",
-  "alt": "Linux Foundation Halloween flash sale, October 28–29: 35% off all training and certifications with code TREATS35LUCA",
-  "caption": "35% off Linux Foundation training and certifications, Oct 28–29",
-  "disclosure": "Affiliate link: Luca earns a commission on purchases made with this code.",
+  "id": "academy-launch-2026",
+  "start": "2026-12-01",
+  "end": "2027-01-01T00:00:00.000Z",
+  "href": "https://www.copypastelearn.com/academy",
+  "code": null,
+  "alt": "Just launched, the Agentic AI Academy: 5 video courses on running AI agents in production (kagent, MCP, goose, Dapr, OpenTelemetry). Watch lesson 1 free.",
+  "caption": "New: the Agentic AI Academy, 5 courses on AI agents in production. Lesson 1 of each is free.",
+  "disclosure": "Luca's own courses.",
   "image": {
-    "base": "https://lucaberton.com/promo/lf-halloween-2026",
+    "base": "https://lucaberton.com/promo/academy-launch-2026",
     "wide": {
       "width": 1200,
       "height": 300
     },
     "card": {
-      "width": 1595,
-      "height": 829
+      "width": 1200,
+      "height": 630
     }
   },
+  "video": true,
   "tracking": {
-    "campaign": "lf-halloween-2026",
-    "company": "linux_foundation",
-    "offerId": "lf_halloween_2026_treats35luca"
+    "campaign": "academy-launch-2026",
+    "company": "copypastelearn",
+    "offerId": "academy_launch_2026"
   },
-  "script": "(function(){var n=Date.now();if(n>=new Date(2026,9,28).getTime()&&n<1793318400000)document.documentElement.setAttribute(\"data-promo-on\",\"\")})()",
-  "css": "html:not([data-promo-on]) [data-promo]{display:none}"
+  "script": "(function(){var n=Date.now();if(n>=new Date(2026,11,1).getTime()&&n<1798761600000)document.documentElement.setAttribute(\"data-promo-on\",\"\")})();(function(){if(window.__promoVideo)return;window.__promoVideo=1;var B=\"https://lucaberton.com/promo/academy-launch-2026\";\nfunction off(){var c=navigator.connection;return matchMedia(\"(prefers-reduced-motion: reduce)\").matches||(c&&c.saveData)}\nfunction place(box,a,btn){btn.style.top=(a.offsetTop+8)+\"px\";btn.style.right=(box.clientWidth-a.offsetLeft-a.offsetWidth+8)+\"px\"}\nfunction enhance(box){if(box.hasAttribute(\"data-promo-video\"))return;var a=box.querySelector(\"a\"),img=box.querySelector(\"img\");if(!a||!img)return;box.setAttribute(\"data-promo-video\",\"\");\nvar v=document.createElement(\"video\"),btn=document.createElement(\"button\");v.muted=true;v.loop=true;v.playsInline=true;v.autoplay=true;v.preload=\"auto\";\nv.setAttribute(\"muted\",\"\");v.setAttribute(\"playsinline\",\"\");v.setAttribute(\"aria-hidden\",\"true\");v.className=\"promo-video\";\nv.src=B+(matchMedia(\"(max-width: 640px)\").matches?\"/card.mp4\":\"/wide.mp4\");\nfunction drop(){v.remove();btn.remove()}\nfunction label(){var p=v.paused;btn.setAttribute(\"aria-label\",p?\"Play the banner animation\":\"Pause the banner animation\");btn.textContent=p?\"▶\":\"❚❚\"}\nv.addEventListener(\"playing\",function(){v.style.opacity=\"1\"});v.addEventListener(\"play\",label);v.addEventListener(\"pause\",label);v.addEventListener(\"error\",drop);\nbtn.type=\"button\";btn.className=\"promo-video-toggle\";label();\nbtn.addEventListener(\"click\",function(e){e.preventDefault();e.stopPropagation();if(v.paused)v.play();else v.pause()});\nif(getComputedStyle(a).position===\"static\")a.style.position=\"relative\";if(getComputedStyle(box).position===\"static\")box.style.position=\"relative\";\na.appendChild(v);box.appendChild(btn);place(box,a,btn);addEventListener(\"resize\",function(){place(box,a,btn)});\nvar p=v.play();if(p&&p.catch)p.catch(drop)}\nfunction run(){if(!document.documentElement.hasAttribute(\"data-promo-on\")||off())return;document.querySelectorAll(\"[data-promo]\").forEach(enhance)}\nfunction start(){setTimeout(function(){run();if(window.MutationObserver)new MutationObserver(run).observe(document.body,{childList:true,subtree:true})},300)}\nif(document.readyState===\"complete\")start();else addEventListener(\"load\",start)})()",
+  "css": "html:not([data-promo-on]) [data-promo]{display:none}.promo-video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .3s;pointer-events:none}.promo-video-toggle{position:absolute;z-index:1;width:32px;height:32px;padding:0;border:0;border-radius:50%;background:rgba(0,0,0,.6);color:#fff;font:11px/32px system-ui,sans-serif;text-align:center;cursor:pointer}.promo-video-toggle:focus-visible{outline:2px solid #fff;outline-offset:2px}"
 }
